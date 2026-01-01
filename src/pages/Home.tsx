@@ -1,17 +1,15 @@
 import React from "react";
-import Header from "../components/Header";
-import InvoiceTable from "../components/InvoicesTable"; // Make sure filename matches exactly
+import UploadForm from "../components/UploadForm";
+import InvoiceTable from "../components/InvoicesTable";
 
 const Home: React.FC = () => {
   return (
     <div>
-      <Header />
-      <div style={{ padding: "20px" }}>
-        <h2>Invoices</h2>
-        <InvoiceTable />
-      </div>
+      <h1>AI Document Automation Dashboard</h1>
+      <UploadForm />
+      <InvoiceTable />
     </div>
   );
 };
 
-export default Home;
+export default Home; // ✅ THIS is required for default import
