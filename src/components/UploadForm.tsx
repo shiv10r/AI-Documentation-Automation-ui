@@ -1,7 +1,11 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { uploadPDF, UploadResponse } from "../services/api";
 
-const UploadForm: React.FC = () => {
+interface UploadFormProps {
+  onUploadSuccess: () => void; // Callback to refresh invoice table
+}
+
+const UploadForm: React.FC<UploadFormProps> = ({ onUploadSuccess }) => {
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
 
@@ -11,25 +15,24 @@ const UploadForm: React.FC = () => {
 
   const handleUpload = async () => {
     if (!file) return setMessage("Please select a file first.");
-    const formData = new FormData();
-    formData.append("file", file);
 
     try {
-      const res = await axios.post("https://localhost:44385/api/Document/upload", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      setMessage("Upload successful!");
-      console.log("Response:", res.data);
-    } catch (err) {
+      const res: UploadResponse = await uploadPDF(file);
+      setMessage(res.message || "Upload successful!");
+      onUploadSuccess(); // Refresh invoice table
+    } catch (err: any) {
       console.error(err);
-      setMessage("Upload failed!");
+      setMessage("Upload failed! " + (err.response?.data || err.message));
     }
   };
 
   return (
-    <div>
-      <input type="file" onChange={handleFileChange} />
-      <button onClick={handleUpload}>Upload PDF</button>
+    <div className="card" style={{ padding: "20px", marginBottom: "20px" }}>
+      <h2>Upload PDF</h2>
+      <input type="file" onChange={handleFileChange} accept=".pdf" />
+      <button onClick={handleUpload} style={{ marginLeft: "10px" }}>
+        Upload
+      </button>
       <p>{message}</p>
     </div>
   );

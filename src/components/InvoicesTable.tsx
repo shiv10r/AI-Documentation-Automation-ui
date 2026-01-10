@@ -1,20 +1,22 @@
-import React, { useEffect, useState } from "react";
-import { getInvoices, Invoice } from "../services/api";
+import React from "react";
+import { Invoice } from "../services/api";
 
-const InvoiceTable: React.FC = () => {
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
+interface InvoiceTableProps {
+  invoices: Invoice[];
+}
 
-  useEffect(() => {
-    const fetchInvoices = async () => {
-      const data = await getInvoices();
-      setInvoices(data as Invoice[]); // Explicit cast to fix TS error
-    };
-    fetchInvoices();
-  }, []);
-
+const InvoiceTable: React.FC<InvoiceTableProps> = ({ invoices }) => {
   return (
-    <table border={1} style={{ width: "100%", textAlign: "left", marginTop: "20px" }}>
-      <thead>
+    <table
+      border={1}
+      style={{
+        width: "100%",
+        textAlign: "left",
+        marginTop: "20px",
+        borderCollapse: "collapse",
+      }}
+    >
+      <thead style={{ backgroundColor: "#f0f0f0" }}>
         <tr>
           <th>Invoice #</th>
           <th>Date</th>
@@ -29,8 +31,8 @@ const InvoiceTable: React.FC = () => {
             <td colSpan={5}>No invoices found</td>
           </tr>
         ) : (
-          invoices.map((inv, idx) => (
-            <tr key={idx}>
+          invoices.map((inv) => (
+            <tr key={inv.id}>
               <td>{inv.invoiceNumber}</td>
               <td>{inv.date}</td>
               <td>{inv.amount}</td>
